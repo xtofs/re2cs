@@ -1,0 +1,34 @@
+{
+  "name": "re2cs",
+  "displayName": "re2cs",
+  "description": "Syntax highlighting for re2cs lexer definitions.",
+  "publisher": "xtofs",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "re2cs",
+        "aliases": [
+          "re2cs"
+        ],
+        "extensions": [
+          ".re2cs"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "re2cs",
+        "scopeName": "source.re2cs",
+        "path": "./syntaxes/re2cs.tmLanguage.json"
+      }
+    ]
+  }
+}

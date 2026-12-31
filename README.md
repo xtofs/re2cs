@@ -6,6 +6,24 @@ runtime dependency and uses no regex engine.
 
 ## Quick start
 
+| A project that uses the generator needs | Minimum |
+|---|---|
+| Build tools | .NET 8 SDK or Visual Studio 17.8 |
+| Target framework for vectorized scanners | `net8.0`; older targets get scalar loops |
+
+Building this repository itself needs the .NET 10 SDK.
+
+To use a packed version (`dotnet pack src/Re2cs.Generator -c Release`; none is published to NuGet):
+
+```xml
+<ItemGroup>
+  <AdditionalFiles Include="**/*.re2cs" />
+  <PackageReference Include="Re2cs" Version="0.1.0" PrivateAssets="all" />
+</ItemGroup>
+```
+
+To use the source instead:
+
 ```xml
 <ItemGroup>
   <AdditionalFiles Include="**/*.re2cs" />
@@ -46,6 +64,8 @@ The generated code needs C# 10 or later. `dotnet pack src/Re2cs.Generator -c Rel
 `Re2cs` NuGet package.
 
 ## Definition files
+
+For syntax highlighting in VS Code or Rider, see [editors/vscode](editors/vscode/README.md).
 
 A file declares one lexer. It starts with an optional `namespace A.B;`, then `lexer Name;`, and
 everything after that belongs to the lexer. `//` and `/* */` are comments.

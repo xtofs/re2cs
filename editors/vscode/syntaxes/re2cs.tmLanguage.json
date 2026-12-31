@@ -1,0 +1,260 @@
+{
+  "name": "re2cs",
+  "scopeName": "source.re2cs",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#class"
+    },
+    {
+      "include": "#namespace"
+    },
+    {
+      "include": "#lexer"
+    },
+    {
+      "include": "#mode"
+    },
+    {
+      "include": "#action"
+    },
+    {
+      "include": "#special"
+    },
+    {
+      "include": "#definition"
+    },
+    {
+      "include": "#reference"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.re2cs",
+          "begin": "//",
+          "end": "$"
+        },
+        {
+          "name": "comment.block.re2cs",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "escape": {
+      "name": "constant.character.escape.re2cs",
+      "match": "\\\\(x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|.)"
+    },
+    "category": {
+      "name": "constant.other.character-class.re2cs",
+      "match": "\\\\[pP]\\{[^}\\]\\\"]*\\}"
+    },
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.re2cs",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.re2cs",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [
+            {
+              "include": "#escape"
+            }
+          ]
+        }
+      ]
+    },
+    "class": {
+      "patterns": [
+        {
+          "name": "string.regexp.class.re2cs",
+          "begin": "\\[\\^?",
+          "end": "\\]|$",
+          "patterns": [
+            {
+              "include": "#category"
+            },
+            {
+              "include": "#escape"
+            }
+          ]
+        },
+        {
+          "include": "#category"
+        }
+      ]
+    },
+    "namespace": {
+      "match": "\\b(namespace)\\s+([\\p{L}\\p{Nd}_.]+)(?=\\s*;)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.re2cs"
+        },
+        "2": {
+          "name": "entity.name.namespace.re2cs"
+        }
+      }
+    },
+    "lexer": {
+      "match": "\\b(lexer)\\s+([\\p{L}_][\\p{L}\\p{Nd}_]*)(?=\\s*;)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.re2cs"
+        },
+        "2": {
+          "name": "entity.name.type.class.re2cs"
+        }
+      }
+    },
+    "mode": {
+      "begin": "\\b(mode)\\s+([\\p{L}_][\\p{L}\\p{Nd}_]*)(?=\\s*(;|includes\\b|$|//|/\\*))",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.declaration.re2cs"
+        },
+        "2": {
+          "name": "entity.name.type.mode.re2cs"
+        }
+      },
+      "end": ";",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.re2cs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "name": "keyword.declaration.re2cs",
+          "match": "\\bincludes\\b"
+        },
+        {
+          "name": "entity.name.type.mode.re2cs",
+          "match": "[\\p{L}_][\\p{L}\\p{Nd}_]*"
+        },
+        {
+          "name": "punctuation.separator.re2cs",
+          "match": ","
+        }
+      ]
+    },
+    "action": {
+      "begin": "=>",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.arrow.re2cs"
+        }
+      },
+      "end": ";",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.re2cs"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "\\b(push)\\s+([\\p{L}_][\\p{L}\\p{Nd}_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.mode.re2cs"
+            },
+            "2": {
+              "name": "entity.name.type.mode.re2cs"
+            }
+          }
+        },
+        {
+          "name": "keyword.control.mode.re2cs",
+          "match": "\\b(push|pop)\\b"
+        },
+        {
+          "name": "keyword.control.skip.re2cs",
+          "match": "\\bskip\\b"
+        },
+        {
+          "name": "variable.other.enummember.token-kind.re2cs",
+          "match": "[\\p{L}_][\\p{L}\\p{Nd}_]*"
+        },
+        {
+          "name": "punctuation.separator.re2cs",
+          "match": ","
+        }
+      ]
+    },
+    "special": {
+      "match": "(?:^|(?<=;))\\s*([*$])(?=\\s*=>)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.special-rule.re2cs"
+        }
+      }
+    },
+    "definition": {
+      "match": "([\\p{L}_][\\p{L}\\p{Nd}_]*)\\s*(=)(?!>)",
+      "captures": {
+        "1": {
+          "name": "variable.other.definition.re2cs"
+        },
+        "2": {
+          "name": "punctuation.separator.definition.re2cs"
+        }
+      }
+    },
+    "reference": {
+      "name": "variable.other.reference.re2cs",
+      "match": "[\\p{L}_][\\p{L}\\p{Nd}_]*"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.definition.re2cs",
+          "match": "=(?!>)"
+        },
+        {
+          "name": "keyword.operator.context.re2cs",
+          "match": "/"
+        },
+        {
+          "name": "keyword.operator.regexp.re2cs",
+          "match": "[|*+?]"
+        },
+        {
+          "name": "constant.other.any.re2cs",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.section.group.re2cs",
+          "match": "[()]"
+        },
+        {
+          "name": "punctuation.terminator.re2cs",
+          "match": ";"
+        }
+      ]
+    }
+  }
+}
