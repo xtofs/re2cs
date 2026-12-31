@@ -1,0 +1,11 @@
+lexer ExampleLexer;
+
+    digit = [0-9];
+    letter = [a-zA-Z_];
+    identifier = letter (letter | digit)*;
+
+    identifier  => Identifier;
+    digit+      => Number;
+    [ \t\r\n]+  => skip;
+    *           => Error;
+

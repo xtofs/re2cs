@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/Re2cs.Compiler/Re2cs.Compiler.csproj" />
+  <Project Path="src/Re2cs.Generator/Re2cs.Generator.csproj" />
+  <Project Path="samples/Re2cs.Sample/Re2cs.Sample.csproj" />
+  <Project Path="samples/Re2cs.Sample.Language/Re2cs.Sample.Language.csproj" />
+  <Project Path="tests/Re2cs.Tests/Re2cs.Tests.csproj" />
+  <Project Path="benchmarks/Re2cs.Benchmarks/Re2cs.Benchmarks.csproj" />
+</Solution>

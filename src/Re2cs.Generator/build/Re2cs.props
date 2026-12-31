@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <!-- Lets <AdditionalFiles Include="x.re2cs" Re2csVectorize="false" /> reach the generator. -->
+    <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="Re2csVectorize" />
+  </ItemGroup>
+</Project>

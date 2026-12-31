@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <ProjectReference Include="../../src/Re2cs.Compiler/Re2cs.Compiler.csproj" />
+    <ProjectReference Include="../../src/Re2cs.Generator/Re2cs.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <AdditionalFiles Include="Vectorized.re2cs" />
+    <AdditionalFiles Include="Scalar.re2cs" Re2csVectorize="false" />
+    <EmbeddedResource Include="Vectorized.re2cs" LogicalName="lexer.re2cs" />
+  </ItemGroup>
+
+  <Import Project="../../src/Re2cs.Generator/build/Re2cs.props" />
+</Project>

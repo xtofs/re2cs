@@ -1,0 +1,137 @@
+// A C#-like language. Each closing bracket returns to the mode of its opener, which is how
+// the "}" that ends a hole is told apart from the "}" that ends a block. Where two rules match the same text, the earlier one wins;
+// otherwise the longest match does, so the order of operators does not matter.
+namespace Sample.Code;
+
+lexer CodeLexer;
+
+// Names
+letter = [\p{L}\p{Nl}_];
+letterOrDigit = [\p{L}\p{Nl}\p{Nd}\p{Mn}\p{Mc}\p{Pc}\p{Cf}];
+digit = [0-9];
+name = letter letterOrDigit*;
+
+// Numbers: '_' may separate digits but not start or end them.
+digits = digit ([0-9_]* digit)?;
+hex = [0-9a-fA-F] ([0-9a-fA-F_]* [0-9a-fA-F])?;
+exponent = [eE] [+\-]? digits;
+integerSuffix = [uU] [lL]? | [lL] [uU]?;
+realSuffix = [fFdDmM];
+
+// The inside of a string
+escape = "\\" [^\r\n];
+quotedChar = [^"\\\r\n] | escape;
+verbatimChar = [^"] | "\"\"";
+rawChar = [^"] | "\"" [^"] | "\"\"" [^"];
+commentBody = ([^*] | "*"+ [^*/])*;
+
+// The first mode is the initial one. It is also entered for brackets inside a hole.
+mode Code includes Expression;
+":"                                         => Colon;
+
+// Between the braces of an interpolated string: the same code, except that ':' starts a format.
+mode Hole includes Expression;
+":" ([^}:"\r\n] [^}"\r\n]*)?              => Format;
+
+// Between the quotes of $"...".
+mode Text;
+[^"\\{}\r\n]+                               => Text;
+"\\" [^\r\n] | "{{" | "}}"                   => Escape;
+"{"                                         => HoleStart, push Hole;
+"\""                                        => Quote, pop;
+[\r\n]                                      => UnterminatedString, pop;
+
+// Everything that code in any position is made of.
+mode Expression;
+
+// Trivia. "///" is documentation, but "////" is an ordinary comment again.
+[ \t\r\n]+                                  => skip;
+"////" [^\r\n]*                             => skip;
+"///" [^\r\n]*                              => DocComment;
+"//" [^\r\n]*                               => skip;
+"/*" commentBody "*"+ "/"                   => skip;
+"/*" commentBody "*"*                       => UnterminatedComment;
+"#" name [^\r\n]*                           => Directive;
+
+// Keywords come before the identifier rule, which also matches them.
+"if" | "else" | "while" | "for" | "foreach" | "in" | "return" | "break" | "continue" => Keyword;
+"var" | "new" | "class" | "record" | "namespace" | "using" | "public" | "private"    => Keyword;
+"static" | "async" | "await" | "switch" | "is" | "not" | "and" | "or"                => Keyword;
+"true" | "false" | "null"                   => Literal;
+"@"? name                                   => Identifier;
+
+// "1..5" is three tokens: a '.' belongs to a number only if a digit follows.
+digits integerSuffix?                       => Integer;
+"0" [xX] "_"* hex integerSuffix?            => Integer;
+"0" [bB] "_"* [01] ([01_]* [01])? integerSuffix? => Integer;
+digits "." digits exponent? realSuffix?     => Real;
+"." digits exponent? realSuffix?            => Real;
+digits exponent realSuffix?                 => Real;
+digits realSuffix                           => Real;
+
+// Characters and strings. An unterminated form is shorter than the closed one, so it
+// is chosen only when the closing quote is missing.
+"'" ([^'\\\r\n] | escape [0-9a-fA-F]*) "'"  => Char;
+"\"" quotedChar* "\""                       => String;
+"\"" quotedChar*                            => UnterminatedString;
+"@\"" verbatimChar* "\""                    => VerbatimString;
+"@\"" verbatimChar*                         => UnterminatedString;
+"\"\"\"" rawChar* "\"\"\""                  => RawString;
+"\"\"\"" rawChar*                           => UnterminatedString;
+
+"$\""                                       => InterpolationStart, push Text;
+
+// Operators, many of which are prefixes or suffixes of one another.
+//
+// There is deliberately no ">>": in List<List<int>> it closes two lists. The parser reads a
+// shift from two tokens that touch, where the second starts at the first one's Start + 1.
+// ">>=" arrives as ">" and ">=", and ">>>" as three ">".
+"="    => Assign;
+"=="   => Equal;
+"=>"   => Arrow;
+"!"    => Not;
+"!="   => NotEqual;
+"<"    => Less;
+"<="   => LessEqual;
+"<<"   => ShiftLeft;
+"<<="  => ShiftLeftAssign;
+">"    => Greater;
+">="   => GreaterEqual;
+"+"    => Plus;
+"++"   => Increment;
+"+="   => PlusAssign;
+"-"    => Minus;
+"--"   => Decrement;
+"-="   => MinusAssign;
+"->"   => PointerArrow;
+"*"    => Star;
+"*="   => StarAssign;
+"/"    => Slash;
+"/="   => SlashAssign;
+"%"    => Percent;
+"%="   => PercentAssign;
+"&"    => And;
+"&&"   => AndAlso;
+"&="   => AndAssign;
+"|"    => Or;
+"||"   => OrElse;
+"|="   => OrAssign;
+"^"    => Xor;
+"^="   => XorAssign;
+"~"    => Complement;
+"?"    => Question;
+"?" / "." [0-9] => Question;       // a?.5:1 is a conditional, not a null-conditional
+"?."   => NullConditional;
+"??"   => Coalesce;
+"??="  => CoalesceAssign;
+"."    => Dot;
+".."   => Range;
+"::"   => DoubleColon;
+";"    => Semicolon;
+","    => Comma;
+"("    => OpenParen, push Code;
+")"    => CloseParen, pop;
+"["    => OpenBracket, push Code;
+"]"    => CloseBracket, pop;
+"{"    => OpenBrace, push Code;
+"}"    => CloseBrace, pop;
