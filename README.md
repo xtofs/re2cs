@@ -258,5 +258,33 @@ After an intended change to the emitter, set `RE2CS_UPDATE_GOLDEN` to the path o
 
 ## Not implemented
 
-Captures, segmented or incremental input (`ReadOnlySequence<char>`), byte
-scanners, Unicode scalar-value semantics, `{n,m}` repetition, and C# action blocks.
+Ordered by priority within each group.
+
+### Needed for a first release
+
+| Item | Context |
+|---|---|
+| NuGet package | `dotnet pack` works, but nothing is published. The repository has no license, and the package has no license or author metadata. |
+| Continuous integration | Nothing builds or tests changes automatically. A job with the .NET 8 SDK that uses the packed generator would protect the minimum stated under [Quick start](#quick-start). |
+
+### Should have
+
+| Item | Context | Until then |
+|---|---|---|
+| Counted repetition, `x{n}` and `x{n,m}` | Common in lexical grammars, such as `\u` followed by four hex digits. It only needs the parser to expand it, within the existing state limits. | Write the repetitions out: `hex hex hex hex`. |
+| Optimized code for large lexers | The JIT does not optimize a very large `TryRead` (see [Matching](#matching)). Splitting the method or using tables for large automata might help; neither has been tried. | Keep lexers small where speed matters. |
+| Unicode scalar semantics everywhere | `.`, ranges and negated classes match one UTF-16 code unit unless a class contains `\p{..}`, so a single `.` matches half of a character above U+FFFF. Changing this affects what existing patterns match. | Repeat the class, as in `[^"]*`, which takes both halves. |
+
+### Nice to have
+
+| Item | Context | Until then |
+|---|---|---|
+| UTF-8 scanners over `ReadOnlySpan<byte>` | Would lex files and network data without decoding to UTF-16 first. Affects the alphabet of the automaton, the Unicode tables and columns. | Decode to a string first. |
+| Segmented and incremental input (`ReadOnlySequence<char>`) | The scanner needs the whole input in one span. Supporting pieces means saving the automaton state across a boundary. | Read the whole input into memory. |
+| Captures | A token is a kind, a start and a length. Positions of parts inside it, such as the digits of `0xFF`, need a tagged automaton. | Slice or re-scan the token text. |
+
+### Not planned
+
+| Item | Context |
+|---|---|
+| C# action blocks | A rule names a token kind or `skip`, optionally with `push` or `pop`. Other logic belongs in the code that reads the tokens, which keeps `.re2cs` files independent of C# syntax. |
