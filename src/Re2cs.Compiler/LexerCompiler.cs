@@ -87,7 +87,7 @@ namespace Re2cs.Compiler
             void Report(DiagnosticCode code, string message, SourceSpan span) =>
                 diagnostics.Add(new LexerDiagnostic(code, message, span));
 
-            if (spec.Name == "Token" || spec.Name == "TokenKind" || spec.Name == "TryRead")
+            if (spec.Name is "Token" or "TokenKind" or "TryRead" or "Line" or "Column" or "CountLines")
             {
                 Report(DiagnosticCode.ReservedName, $"'{spec.Name}' cannot be used as a lexer name.", spec.NameSpan);
             }

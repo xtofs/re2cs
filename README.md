@@ -109,6 +109,22 @@ accepts, with their file and line. Each `SearchValues` field names its character
 states that use it. To write the generated files to `obj/`, set `EmitCompilerGeneratedFiles` to
 `true`.
 
+## Line and column
+
+`lexer.Line` and `lexer.Column` give the position where the last token starts, both counting from 1.
+Columns count UTF-16 code units, and only `\n` ends a line.
+
+```csharp
+while (lexer.TryRead(out var token))
+{
+    if (token.Kind == TokenKind.Error) Console.WriteLine($"({lexer.Line},{lexer.Column}): unexpected input");
+}
+```
+
+Line breaks are counted when a property is read, including those in skipped text, so a consumer that
+never reads them pays one field write per token. They describe only the last token; keep the values
+if you need them later.
+
 ## Modes
 
 Modes give a lexer several rule sets and a stack of where to return to. They handle constructs

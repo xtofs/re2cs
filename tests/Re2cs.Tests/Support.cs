@@ -177,6 +177,20 @@ internal sealed class CompiledLexer : IDisposable
                     return result;
                 }
 
+                public static List<(int, int)> Positions(string input, int every)
+                {
+                    var result = new List<(int, int)>();
+                    var lexer = new {{model.Name}}(input.AsSpan());
+                    result.Add((lexer.Line, lexer.Column));
+                    for (int i = 0; lexer.TryRead(out _); i++)
+                    {
+                        if (i % every == 0) result.Add((lexer.Line, lexer.Column));
+                    }
+
+                    result.Add((lexer.Line, lexer.Column));
+                    return result;
+                }
+
                 public static long Measure(string input, out int tokens)
                 {
                     tokens = 0;
@@ -203,6 +217,7 @@ internal sealed class CompiledLexer : IDisposable
         Run = input => ((List<(string, int, int)>)driverType.GetMethod("Run")!.Invoke(null, new object[] { input })!)
             .Select(t => new Lexeme(t.Item1, t.Item2, t.Item3))
             .ToList();
+        Positions = driverType.GetMethod("Positions")!.CreateDelegate<Func<string, int, List<(int, int)>>>();
         Measure = driverType.GetMethod("Measure")!.CreateDelegate<MeasureDelegate>();
     }
 
@@ -213,6 +228,9 @@ internal sealed class CompiledLexer : IDisposable
     public Func<string, List<Lexeme>> Run { get; }
 
     public MeasureDelegate Measure { get; }
+
+    /// <summary>Line and column before the first token, at every n-th token, and at the end.</summary>
+    public Func<string, int, List<(int, int)>> Positions { get; }
 
     public void Dispose() => _context.Unload();
 }

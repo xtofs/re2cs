@@ -24,10 +24,55 @@ public ref struct ExampleLexer
     private readonly ReadOnlySpan<char> _input;
     private int _position;
 
+    // Where the last token starts, and how far line breaks have been counted.
+    private int _tokenStart;
+    private int _counted;
+    private int _line;
+    private int _lineStart;
+
     public ExampleLexer(ReadOnlySpan<char> input)
     {
         _input = input;
         _position = 0;
+        _tokenStart = 0;
+        _counted = 0;
+        _line = 0;
+        _lineStart = 0;
+    }
+
+    /// <summary>The line on which the last token starts, counting from 1.</summary>
+    public int Line
+    {
+        get
+        {
+            CountLines();
+            return _line + 1;
+        }
+    }
+
+    /// <summary>The column at which the last token starts, counting UTF-16 code units from 1.</summary>
+    public int Column
+    {
+        get
+        {
+            CountLines();
+            return _tokenStart - _lineStart + 1;
+        }
+    }
+
+    // Counts the line breaks not yet seen. Tokens only move forward, so each character is searched once.
+    private void CountLines()
+    {
+        while (_counted < _tokenStart)
+        {
+            int found = _input.Slice(_counted, _tokenStart - _counted).IndexOf('\n');
+            if (found < 0) break;
+            _counted += found + 1;
+            _lineStart = _counted;
+            _line++;
+        }
+
+        _counted = _tokenStart;
     }
 
     /// <summary>Reads the next token. Returns false at the end of input.</summary>
@@ -46,10 +91,12 @@ public ref struct ExampleLexer
                 _position = start;
                 if (unmatched >= 0)
                 {
+                    _tokenStart = unmatched;
                     token = new Token(TokenKind.Error, unmatched, start - unmatched);
                     return true;
                 }
 
+                _tokenStart = start;
                 token = new Token(TokenKind.End, start, 0);
                 return false;
             }
@@ -145,6 +192,7 @@ public ref struct ExampleLexer
             _position = start;
             if (unmatched >= 0)
             {
+                _tokenStart = unmatched;
                 token = new Token(TokenKind.Error, unmatched, start - unmatched);
                 return true;
             }
@@ -152,6 +200,7 @@ public ref struct ExampleLexer
             position = end;
             if (kind < 0) continue;
             _position = position;
+            _tokenStart = start;
             token = new Token((TokenKind)kind, start, end - start);
             return true;
         }

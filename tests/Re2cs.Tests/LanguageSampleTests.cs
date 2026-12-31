@@ -52,10 +52,10 @@ public class LanguageSampleTests
     }
 
     [Theory]
-    [InlineData("$\"a {x} b\"", "InterpolationStart Text HoleStart Identifier CloseBrace Text Quote")]
-    [InlineData("$\"{a::b,8:N2}\"", "InterpolationStart HoleStart Identifier DoubleColon Identifier Comma Integer Format CloseBrace Quote")]
-    [InlineData("$\"{(a ? b : c)}\"", "InterpolationStart HoleStart OpenParen Identifier Question Identifier Colon Identifier CloseParen CloseBrace Quote")]
-    [InlineData("$\"{ $\"{{ {new[] { 1 }}\" }\"", "InterpolationStart HoleStart InterpolationStart Escape Text HoleStart Keyword OpenBracket CloseBracket OpenBrace Integer CloseBrace CloseBrace Quote CloseBrace Quote")]
+    [InlineData("$\"a {x} b\"", "InterpolationStart Text HoleStart Identifier HoleEnd Text InterpolationEnd")]
+    [InlineData("$\"{a::b,8:N2}\"", "InterpolationStart HoleStart Identifier DoubleColon Identifier Comma Integer Format HoleEnd InterpolationEnd")]
+    [InlineData("$\"{(a ? b : c)}\"", "InterpolationStart HoleStart OpenParen Identifier Question Identifier Colon Identifier CloseParen HoleEnd InterpolationEnd")]
+    [InlineData("$\"{ $\"{{ {new[] { 1 }}\" }\"", "InterpolationStart HoleStart InterpolationStart Escape Text HoleStart Keyword OpenBracket CloseBracket OpenBrace Integer CloseBrace HoleEnd InterpolationEnd HoleEnd InterpolationEnd")]
     [InlineData("$\"abc\nx", "InterpolationStart Text UnterminatedString Identifier")]
     public void SwitchesModesForInterpolatedStrings(string input, string kinds) =>
         Assert.Equal(kinds, string.Join(' ', Shared.Value.Run(input).Select(t => t.Kind)));

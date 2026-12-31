@@ -126,6 +126,12 @@ namespace Re2cs.Compiler
             for (int i = 0; i < _tables.Count; i++) EmitTable(i);
             Line("private readonly ReadOnlySpan<char> _input;");
             Line("private int _position;");
+            Line();
+            Line("// Where the last token starts, and how far line breaks have been counted.");
+            Line("private int _tokenStart;");
+            Line("private int _counted;");
+            Line("private int _line;");
+            Line("private int _lineStart;");
             if (UsesStack)
             {
                 Line();
@@ -138,6 +144,10 @@ namespace Re2cs.Compiler
             Open();
             Line("_input = input;");
             Line("_position = 0;");
+            Line("_tokenStart = 0;");
+            Line("_counted = 0;");
+            Line("_line = 0;");
+            Line("_lineStart = 0;");
             if (UsesStack)
             {
                 Line("_mode = 0;");
@@ -146,10 +156,51 @@ namespace Re2cs.Compiler
 
             Close();
             Line();
+            EmitPosition();
             _code.Append(tryRead);
             Close();
             if (_model.Namespace.Length != 0) Close();
             return _code.ToString();
+        }
+
+        /// <summary>Line and column are worked out when read, so a consumer that ignores them pays nothing.</summary>
+        private void EmitPosition()
+        {
+            Line("/// <summary>The line on which the last token starts, counting from 1.</summary>");
+            Line("public int Line");
+            Open();
+            Line("get");
+            Open();
+            Line("CountLines();");
+            Line("return _line + 1;");
+            Close();
+            Close();
+            Line();
+            Line("/// <summary>The column at which the last token starts, counting UTF-16 code units from 1.</summary>");
+            Line("public int Column");
+            Open();
+            Line("get");
+            Open();
+            Line("CountLines();");
+            Line("return _tokenStart - _lineStart + 1;");
+            Close();
+            Close();
+            Line();
+            Line("// Counts the line breaks not yet seen. Tokens only move forward, so each character is searched once.");
+            Line("private void CountLines()");
+            Open();
+            Line("while (_counted < _tokenStart)");
+            Open();
+            Line("int found = _input.Slice(_counted, _tokenStart - _counted).IndexOf('\\n');");
+            Line("if (found < 0) break;");
+            Line("_counted += found + 1;");
+            Line("_lineStart = _counted;");
+            Line("_line++;");
+            Close();
+            Line();
+            Line("_counted = _tokenStart;");
+            Close();
+            Line();
         }
 
         /// <summary>Without a push there is only the initial mode, and nothing to pop.</summary>
@@ -202,6 +253,7 @@ namespace Re2cs.Compiler
             Open();
             Line("_position = start;");
             if (!skipsUnmatched) EmitUnmatchedToken();
+            Line("_tokenStart = start;");
             Line($"token = new Token(TokenKind.{Identifier(_model.TokenNames[0])}, start, 0);");
             Line("return false;");
             Close();
@@ -291,6 +343,7 @@ namespace Re2cs.Compiler
             if (_model.RuleActions.Contains(LexerModel.SkipAction)) Line("if (kind < 0) continue;");
 
             Line("_position = position;");
+            Line("_tokenStart = start;");
             Line("token = new Token((TokenKind)kind, start, end - start);");
             Line("return true;");
             Close();
@@ -381,6 +434,7 @@ namespace Re2cs.Compiler
         {
             Line("if (unmatched >= 0)");
             Open();
+            Line("_tokenStart = unmatched;");
             Line($"token = new Token({UnmatchedKind()}, unmatched, start - unmatched);");
             Line("return true;");
             Close();
