@@ -235,6 +235,10 @@
           "match": "=(?!>)"
         },
         {
+          "name": "keyword.operator.quantifier.re2cs",
+          "match": "\\{\\s*[0-9]+\\s*(,\\s*[0-9]*\\s*)?\\}"
+        },
+        {
           "name": "keyword.operator.context.re2cs",
           "match": "/"
         },

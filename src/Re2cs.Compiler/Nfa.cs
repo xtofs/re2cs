@@ -110,6 +110,42 @@ namespace Re2cs.Compiler
                     return (start, end);
                 }
 
+                // The repeated pattern is built once per count; the state limit bounds nested counts.
+                case CountedNode counted:
+                {
+                    int start = Add();
+                    int exit = Add();
+                    int end = start;
+                    for (int i = 0; i < counted.Min; i++)
+                    {
+                        var fragment = Construct(counted.Inner);
+                        _states[end].Epsilon.Add(fragment.Start);
+                        end = fragment.End;
+                    }
+
+                    if (counted.Max < 0)
+                    {
+                        var fragment = Construct(counted.Inner);
+                        _states[end].Epsilon.Add(fragment.Start);
+                        _states[fragment.End].Epsilon.Add(fragment.Start);
+                        _states[fragment.End].Epsilon.Add(exit);
+                    }
+                    else
+                    {
+                        // Each optional copy can only follow the previous one, which keeps the closures small.
+                        for (int i = counted.Min; i < counted.Max; i++)
+                        {
+                            var fragment = Construct(counted.Inner);
+                            _states[end].Epsilon.Add(fragment.Start);
+                            _states[end].Epsilon.Add(exit);
+                            end = fragment.End;
+                        }
+                    }
+
+                    _states[end].Epsilon.Add(exit);
+                    return (start, exit);
+                }
+
                 case RepeatNode repeat:
                 {
                     int start = Add();

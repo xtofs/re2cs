@@ -90,6 +90,7 @@ everything after that belongs to the lexer. `//` and `/* */` are comments.
 | `a b` | Concatenation |
 | `a \| b` | Alternation |
 | `a*`, `a+`, `a?` | Greedy repetition |
+| `a{3}`, `a{2,4}`, `a{2,}` | Exactly 3, from 2 to 4, or at least 2 repetitions. Counts go up to 1000. |
 | `(a)` | Grouping |
 
 Escapes: `\n \r \t \f \v \0 \xHH \uHHHH`, and a backslash before any ASCII punctuation.
@@ -271,16 +272,15 @@ Ordered by priority within each group.
 
 | Item | Context | Until then |
 |---|---|---|
-| Counted repetition, `x{n}` and `x{n,m}` | Common in lexical grammars, such as `\u` followed by four hex digits. It only needs the parser to expand it, within the existing state limits. | Write the repetitions out: `hex hex hex hex`. |
 | Optimized code for large lexers | The JIT does not optimize a very large `TryRead` (see [Matching](#matching)). Splitting the method or using tables for large automata might help; neither has been tried. | Keep lexers small where speed matters. |
 | Unicode scalar semantics everywhere | `.`, ranges and negated classes match one UTF-16 code unit unless a class contains `\p{..}`, so a single `.` matches half of a character above U+FFFF. Changing this affects what existing patterns match. | Repeat the class, as in `[^"]*`, which takes both halves. |
+| Segmented and incremental input (`ReadOnlySequence<char>`) | The scanner needs the whole input in one span. Supporting pieces means saving the automaton state across a boundary. | Read the whole input into memory. |
 
 ### Nice to have
 
 | Item | Context | Until then |
 |---|---|---|
 | UTF-8 scanners over `ReadOnlySpan<byte>` | Would lex files and network data without decoding to UTF-16 first. Affects the alphabet of the automaton, the Unicode tables and columns. | Decode to a string first. |
-| Segmented and incremental input (`ReadOnlySequence<char>`) | The scanner needs the whole input in one span. Supporting pieces means saving the automaton state across a boundary. | Read the whole input into memory. |
 | Captures | A token is a kind, a start and a length. Positions of parts inside it, such as the digits of `0xFF`, need a tagged automaton. | Slice or re-scan the token text. |
 
 ### Not planned

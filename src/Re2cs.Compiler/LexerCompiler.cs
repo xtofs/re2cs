@@ -51,6 +51,11 @@ namespace Re2cs.Compiler
 
                     break;
 
+                case CountedNode counted when counted.Min == counted.Max:
+                    int each = FixedLength(counted.Inner, known);
+                    length = each < 0 || (long)each * counted.Min > Nfa.MaxStates ? -1 : each * counted.Min;
+                    break;
+
                 case AlternationNode alternation:
                     var all = alternation.Options.Select(option => FixedLength(option, known)).Distinct().ToList();
                     length = all.Count == 1 ? all[0] : -1;

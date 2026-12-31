@@ -83,6 +83,14 @@ namespace Re2cs.Compiler
                         return new Resolved(new RepeatNode(inner.Value.Node, repeat.Kind, repeat.Span), nullable);
                     }
 
+                    case CountedNode counted:
+                    {
+                        var inner = Resolve(counted.Inner);
+                        if (inner == null) return null;
+                        bool nullable = counted.Min == 0 || inner.Value.Nullable;
+                        return new Resolved(new CountedNode(inner.Value.Node, counted.Min, counted.Max, counted.Span), nullable);
+                    }
+
                     case ConcatNode concat:
                     {
                         var parts = ResolveList(concat.Parts);

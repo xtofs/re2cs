@@ -10,6 +10,7 @@ namespace Re2cs.Compiler
     public sealed class DefinitionParser
     {
         private const int MaxNesting = 200;
+        private const int MaxCount = 1000;
 
         private readonly string _text;
         private readonly List<LexerDiagnostic> _diagnostics;
@@ -352,6 +353,13 @@ namespace Re2cs.Compiler
             {
                 SkipTrivia();
                 RepeatKind kind;
+                if (Current == '{')
+                {
+                    if (++operators > MaxNesting) throw Error("Too many repetition operators.");
+                    node = ParseCount(node, start);
+                    continue;
+                }
+
                 if (Current == '*') kind = RepeatKind.ZeroOrMore;
                 else if (Current == '+') kind = RepeatKind.OneOrMore;
                 else if (Current == '?') kind = RepeatKind.Optional;
@@ -361,6 +369,43 @@ namespace Re2cs.Compiler
                 _position++;
                 node = new RepeatNode(node, kind, SpanFrom(start));
             }
+        }
+
+        /// <summary>Parses <c>{n}</c>, <c>{n,}</c> or <c>{n,m}</c> after a pattern.</summary>
+        private RegexNode ParseCount(RegexNode inner, int start)
+        {
+            int brace = _position;
+            _position++;
+            int min = ReadCount();
+            int max = min;
+            SkipTrivia();
+            if (TryConsume(','))
+            {
+                SkipTrivia();
+                max = Current == '}' ? -1 : ReadCount();
+                SkipTrivia();
+            }
+
+            if (!TryConsume('}')) throw Error("Expected '}' to end the repetition count.", brace);
+            if (max == 0) throw Error("A repetition count of at most zero matches nothing.", brace);
+            if (max >= 0 && max < min) throw Error("The first repetition count is larger than the second.", brace);
+            return new CountedNode(inner, min, max, SpanFrom(start));
+        }
+
+        private int ReadCount()
+        {
+            SkipTrivia();
+            int start = _position;
+            int count = 0;
+            while (Current >= '0' && Current <= '9')
+            {
+                count = count * 10 + (Current - '0');
+                _position++;
+                if (count > MaxCount) throw Error($"A repetition count can be at most {MaxCount}.", start);
+            }
+
+            if (_position == start) throw Error("Expected a repetition count.");
+            return count;
         }
 
         private RegexNode ParsePrimary()

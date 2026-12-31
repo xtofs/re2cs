@@ -38,6 +38,16 @@ namespace Re2cs.Compiler
         public RepeatKind Kind { get; } = kind;
     }
 
+    /// <summary>From <c>Min</c> to <c>Max</c> repetitions; a <c>Max</c> of -1 means no upper bound.</summary>
+    public sealed class CountedNode(RegexNode inner, int min, int max, SourceSpan span) : RegexNode(span)
+    {
+        public RegexNode Inner { get; } = inner;
+
+        public int Min { get; } = min;
+
+        public int Max { get; } = max;
+    }
+
     /// <summary>A use of a named definition. Resolution replaces it with the definition's tree.</summary>
     public sealed class ReferenceNode(string name, SourceSpan span) : RegexNode(span)
     {
