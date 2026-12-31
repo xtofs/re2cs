@@ -129,11 +129,7 @@ namespace Re2cs.Compiler
     }
 
     /// <summary>The rules are too large to compile.</summary>
-    public sealed class ComplexityException : Exception
+    public sealed class ComplexityException(string message) : Exception(message)
     {
-        public ComplexityException(string message)
-            : base(message)
-        {
-        }
     }
 }

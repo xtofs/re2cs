@@ -26,11 +26,9 @@ namespace Re2cs.Generator
     internal sealed record FileOutput(string Path, LexerOutput? Lexer, EquatableArray<Report> Reports);
 
     /// <summary>An array that compares by content, as incremental caching needs.</summary>
-    internal readonly struct EquatableArray<T> : IEquatable<EquatableArray<T>>, IEnumerable<T>
+    internal readonly struct EquatableArray<T>(T[] items) : IEquatable<EquatableArray<T>>, IEnumerable<T>
     {
-        private readonly T[]? _items;
-
-        public EquatableArray(T[] items) => _items = items;
+        private readonly T[]? _items = items;
 
         private T[] Items => _items ?? Array.Empty<T>();
 

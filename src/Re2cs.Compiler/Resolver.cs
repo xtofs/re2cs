@@ -134,18 +134,12 @@ namespace Re2cs.Compiler
         private void Report(DiagnosticCode code, string message, SourceSpan span) =>
             _diagnostics.Add(new LexerDiagnostic(code, message, span));
 
-        internal readonly struct Resolved
+        internal readonly struct Resolved(RegexNode node, bool nullable)
         {
-            public Resolved(RegexNode node, bool nullable)
-            {
-                Node = node;
-                Nullable = nullable;
-            }
-
-            public RegexNode Node { get; }
+            public RegexNode Node { get; } = node;
 
             /// <summary>Whether the pattern can match the empty string.</summary>
-            public bool Nullable { get; }
+            public bool Nullable { get; } = nullable;
         }
     }
 }

@@ -5,18 +5,13 @@ using System.Threading;
 
 namespace Re2cs.Compiler
 {
-    public sealed class CompilationResult
+    public sealed class CompilationResult(LexerModel? lexer, IReadOnlyList<LexerDiagnostic> diagnostics)
     {
-        public CompilationResult(LexerModel? lexer, IReadOnlyList<LexerDiagnostic> diagnostics)
-        {
-            Lexer = lexer;
-            Diagnostics = diagnostics;
-        }
 
         /// <summary><c>null</c> if the file has no lexer or the lexer has errors.</summary>
-        public LexerModel? Lexer { get; }
+        public LexerModel? Lexer { get; } = lexer;
 
-        public IReadOnlyList<LexerDiagnostic> Diagnostics { get; }
+        public IReadOnlyList<LexerDiagnostic> Diagnostics { get; } = diagnostics;
     }
 
     /// <summary>Turns the text of a definition file into validated automata.</summary>
@@ -345,20 +340,13 @@ namespace Re2cs.Compiler
             return result;
         }
 
-        private sealed class PreparedRule
+        private sealed class PreparedRule(RegexNode pattern, int action, HeadLength head)
         {
-            public PreparedRule(RegexNode pattern, int action, HeadLength head)
-            {
-                Pattern = pattern;
-                Action = action;
-                Head = head;
-            }
+            public RegexNode Pattern { get; } = pattern;
 
-            public RegexNode Pattern { get; }
+            public int Action { get; } = action;
 
-            public int Action { get; }
-
-            public HeadLength Head { get; }
+            public HeadLength Head { get; } = head;
         }
     }
 }

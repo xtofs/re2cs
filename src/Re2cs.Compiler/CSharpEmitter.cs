@@ -51,32 +51,20 @@ namespace Re2cs.Compiler
             _options = options;
         }
 
-        private sealed class SharedDispatch
+        private sealed class SharedDispatch(string key, List<Transition> transitions)
         {
-            public SharedDispatch(string key, List<Transition> transitions)
-            {
-                Key = key;
-                Transitions = transitions;
-            }
+            public string Key { get; } = key;
 
-            public string Key { get; }
-
-            public List<Transition> Transitions { get; }
+            public List<Transition> Transitions { get; } = transitions;
 
             public List<int> States { get; } = new List<int>();
         }
 
-        private sealed class SearchSet
+        private sealed class SearchSet(CharSet set, string literal)
         {
-            public SearchSet(CharSet set, string literal)
-            {
-                Set = set;
-                Literal = literal;
-            }
+            public CharSet Set { get; } = set;
 
-            public CharSet Set { get; }
-
-            public string Literal { get; }
+            public string Literal { get; } = literal;
 
             public List<int> States { get; } = new List<int>();
         }

@@ -5,39 +5,27 @@ using System.Threading;
 
 namespace Re2cs.Compiler
 {
-    public readonly struct Transition
+    public readonly struct Transition(CharRange range, int target)
     {
-        public Transition(CharRange range, int target)
-        {
-            Range = range;
-            Target = target;
-        }
+        public CharRange Range { get; } = range;
 
-        public CharRange Range { get; }
-
-        public int Target { get; }
+        public int Target { get; } = target;
     }
 
-    public sealed class DfaState
+    public sealed class DfaState(int acceptRule, IReadOnlyList<Transition> transitions, IReadOnlyList<int>? mergedRules = null)
     {
-        public DfaState(int acceptRule, IReadOnlyList<Transition> transitions, IReadOnlyList<int>? mergedRules = null)
-        {
-            AcceptRule = acceptRule;
-            MergedRules = mergedRules ?? (acceptRule < 0 ? new int[0] : [acceptRule]);
-            Transitions = transitions;
-        }
 
         /// <summary>The highest-priority (lowest-numbered) rule accepted here, or -1.</summary>
-        public int AcceptRule { get; }
+        public int AcceptRule { get; } = acceptRule;
 
         /// <summary>
         /// Every rule this state accepts on behalf of. Minimization can merge states of different rules
         /// that have the same action; <see cref="AcceptRule"/> is the first of them.
         /// </summary>
-        public IReadOnlyList<int> MergedRules { get; }
+        public IReadOnlyList<int> MergedRules { get; } = mergedRules ?? (acceptRule < 0 ? new int[0] : [acceptRule]);
 
         /// <summary>Sorted by range, disjoint, with adjacent ranges to the same target merged.</summary>
-        public IReadOnlyList<Transition> Transitions { get; }
+        public IReadOnlyList<Transition> Transitions { get; } = transitions;
 
         public int Next(char value)
         {
@@ -57,20 +45,14 @@ namespace Re2cs.Compiler
     }
 
     /// <summary>A deterministic automaton. State 0 is the first start state.</summary>
-    public sealed class Dfa
+    public sealed class Dfa(IReadOnlyList<DfaState> states, IReadOnlyList<int>? starts = null)
     {
         public const int MaxStates = 5_000;
 
-        public Dfa(IReadOnlyList<DfaState> states, IReadOnlyList<int>? starts = null)
-        {
-            States = states;
-            Starts = starts ?? [0];
-        }
-
         /// <summary>One start state per mode.</summary>
-        public IReadOnlyList<int> Starts { get; }
+        public IReadOnlyList<int> Starts { get; } = starts ?? [0];
 
-        public IReadOnlyList<DfaState> States { get; }
+        public IReadOnlyList<DfaState> States { get; } = states;
 
         /// <summary>Subset construction. State numbering depends only on the NFA.</summary>
         public static Dfa FromNfa(Nfa nfa, CancellationToken cancellation = default)

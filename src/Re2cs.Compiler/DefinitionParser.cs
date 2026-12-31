@@ -613,12 +613,9 @@ namespace Re2cs.Compiler
         private ParseException Error(string message, int start) =>
             new ParseException(new LexerDiagnostic(DiagnosticCode.Syntax, message, new SourceSpan(start, Math.Max(0, _position - start))));
 
-        private sealed class ParseException : Exception
+        private sealed class ParseException(LexerDiagnostic diagnostic) : Exception(diagnostic.Message)
         {
-            public ParseException(LexerDiagnostic diagnostic)
-                : base(diagnostic.Message) => Diagnostic = diagnostic;
-
-            public LexerDiagnostic Diagnostic { get; }
+            public LexerDiagnostic Diagnostic { get; } = diagnostic;
         }
     }
 }

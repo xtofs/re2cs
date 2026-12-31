@@ -1,17 +1,11 @@
 namespace Re2cs.Compiler
 {
     /// <summary>A region of a definition file, as UTF-16 offsets.</summary>
-    public readonly struct SourceSpan
+    public readonly struct SourceSpan(int start, int length)
     {
-        public SourceSpan(int start, int length)
-        {
-            Start = start;
-            Length = length;
-        }
+        public int Start { get; } = start;
 
-        public int Start { get; }
-
-        public int Length { get; }
+        public int Length { get; } = length;
 
         public int End => Start + Length;
 
@@ -37,20 +31,13 @@ namespace Re2cs.Compiler
         CyclicInclude = 16,
     }
 
-    public sealed class LexerDiagnostic
+    public sealed class LexerDiagnostic(DiagnosticCode code, string message, SourceSpan span)
     {
-        public LexerDiagnostic(DiagnosticCode code, string message, SourceSpan span)
-        {
-            Code = code;
-            Message = message;
-            Span = span;
-        }
+        public DiagnosticCode Code { get; } = code;
 
-        public DiagnosticCode Code { get; }
+        public string Message { get; } = message;
 
-        public string Message { get; }
-
-        public SourceSpan Span { get; }
+        public SourceSpan Span { get; } = span;
 
         public string Id => FormatId(Code);
 
