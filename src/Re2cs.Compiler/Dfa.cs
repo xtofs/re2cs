@@ -23,7 +23,7 @@ namespace Re2cs.Compiler
         public DfaState(int acceptRule, IReadOnlyList<Transition> transitions, IReadOnlyList<int>? mergedRules = null)
         {
             AcceptRule = acceptRule;
-            MergedRules = mergedRules ?? (acceptRule < 0 ? new int[0] : new[] { acceptRule });
+            MergedRules = mergedRules ?? (acceptRule < 0 ? new int[0] : [acceptRule]);
             Transitions = transitions;
         }
 
@@ -64,7 +64,7 @@ namespace Re2cs.Compiler
         public Dfa(IReadOnlyList<DfaState> states, IReadOnlyList<int>? starts = null)
         {
             States = states;
-            Starts = starts ?? new[] { 0 };
+            Starts = starts ?? [0];
         }
 
         /// <summary>One start state per mode.</summary>
@@ -129,7 +129,7 @@ namespace Re2cs.Compiler
                 return id;
             }
 
-            var starts = nfa.Starts.Select(start => Intern(Closure(new[] { start }))).ToArray();
+            var starts = nfa.Starts.Select(start => Intern(Closure([start]))).ToArray();
             for (int current = 0; current < sets.Count; current++)
             {
                 cancellation.ThrowIfCancellationRequested();

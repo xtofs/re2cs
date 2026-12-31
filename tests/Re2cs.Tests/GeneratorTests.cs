@@ -22,12 +22,12 @@ public class GeneratorTests
 
     private static CSharpCompilation Compilation(string code = "") => CSharpCompilation.Create(
         "Test",
-        new[] { CSharpSyntaxTree.ParseText(code) },
+        [CSharpSyntaxTree.ParseText(code)],
         Support.References,
         new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
     private static GeneratorDriver Driver(params Definition[] files) => CSharpGeneratorDriver.Create(
-        new[] { new Re2csGenerator().AsSourceGenerator() },
+        [new Re2csGenerator().AsSourceGenerator()],
         files,
         driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: true));
 
@@ -50,7 +50,7 @@ public class GeneratorTests
             new Definition("ignored.txt", "nonsense"));
 
         Assert.Empty(result.Diagnostics);
-        Assert.Equal(new[] { "A.One.g.cs", "B.Two.g.cs", "Simple.g.cs" }, HintNames(result).OrderBy(n => n));
+        Assert.Equal(["A.One.g.cs", "B.Two.g.cs", "Simple.g.cs"], HintNames(result).OrderBy(n => n));
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity >= DiagnosticSeverity.Warning);
     }
 
@@ -67,7 +67,7 @@ public class GeneratorTests
         Assert.Equal("bad.re2cs", location.Path);
         Assert.Equal(new LinePosition(2, 4), location.StartLinePosition);
         Assert.Equal(new LinePosition(2, 8), location.EndLinePosition);
-        Assert.Equal(new[] { "Simple.g.cs" }, HintNames(result));
+        Assert.Equal(["Simple.g.cs"], HintNames(result));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class GeneratorTests
             new Definition("b.re2cs", "lexer Two; 'b' => B;"));
 
         Assert.Equal("RE2CS012", Assert.Single(result.Diagnostics).Id);
-        Assert.Equal(new[] { "One.g.cs" }, HintNames(result));
+        Assert.Equal(["One.g.cs"], HintNames(result));
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 

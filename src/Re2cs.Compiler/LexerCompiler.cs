@@ -180,7 +180,7 @@ namespace Re2cs.Compiler
                         continue;
                     }
 
-                    pattern = new ConcatNode(new[] { pattern, context.Value.Node }, rule.Span);
+                    pattern = new ConcatNode([pattern, context.Value.Node], rule.Span);
                 }
 
                 prepared.Add(rule, new PreparedRule(pattern, action, head));
@@ -286,7 +286,7 @@ namespace Re2cs.Compiler
                 }
             }
 
-            if (modes.Count == 0) modes.Add(new ModeSpec(string.Empty, spec.NameSpan, new (string, SourceSpan)[0]));
+            if (modes.Count == 0) modes.Add(new ModeSpec(string.Empty, spec.NameSpan, []));
 
             // Check every inclusion once, including those of modes that are never entered.
             var done = new HashSet<string>(StringComparer.Ordinal);

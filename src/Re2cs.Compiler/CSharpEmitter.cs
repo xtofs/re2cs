@@ -41,7 +41,7 @@ namespace Re2cs.Compiler
         private readonly List<SearchSet> _searchValues = new List<SearchSet>();
         private readonly List<CharSet> _tables = new List<CharSet>();
         private readonly List<SharedDispatch> _shared = new List<SharedDispatch>();
-        private string[] _examples = new string[0];
+        private string[] _examples = [];
         private int _state;
         private int _indent;
 

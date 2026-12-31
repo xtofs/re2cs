@@ -64,7 +64,7 @@ public class UnicodeTests
             lexer.Run("a\U00020000\U0001F600\u00d7"));
 
         // Half a pair is not a character, so no class matches it.
-        Assert.Equal(new[] { "Word", "Error" }, lexer.Run("a\ud800").Select(t => t.Kind));
+        Assert.Equal(["Word", "Error"], lexer.Run("a\ud800").Select(t => t.Kind));
     }
 
     [Fact]

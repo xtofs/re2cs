@@ -85,9 +85,9 @@ public class ScannerTests
             + "'@' / ' '* '!' => At; '#' / \"\" => Hash; [()!. ] => Punct; [0-9] => Digit;",
             vectorize);
 
-        Assert.Equal(new[] { "Call", "Punct", "Name", "Punct" }, lexer.Run("abcdefghijklm(x)").Select(t => t.Kind));
-        Assert.Equal(new[] { "Question", "Punct", "Digit" }, lexer.Run("?.5").Select(t => t.Kind));
-        Assert.Equal(new[] { "Dot", "Name" }, lexer.Run("?.x").Select(t => t.Kind));
+        Assert.Equal(["Call", "Punct", "Name", "Punct"], lexer.Run("abcdefghijklm(x)").Select(t => t.Kind));
+        Assert.Equal(["Question", "Punct", "Digit"], lexer.Run("?.5").Select(t => t.Kind));
+        Assert.Equal(["Dot", "Name"], lexer.Run("?.x").Select(t => t.Kind));
         Assert.Equal(new Lexeme("At", 0, 1), lexer.Run("@            !")[0]);
         Assert.Equal(new Lexeme[] { new("Hash", 0, 1) }, lexer.Run("#"));
     }
@@ -97,7 +97,7 @@ public class ScannerTests
     {
         using var lexer = new CompiledLexer("lexer L; 'if' => If; [a-z]+ => Id; ' ' => skip;", true);
 
-        Assert.Equal(new[] { "If", "Id", "Id" }, lexer.Run("if iff i").Select(t => t.Kind));
+        Assert.Equal(["If", "Id", "Id"], lexer.Run("if iff i").Select(t => t.Kind));
     }
 
     [Theory]
@@ -178,7 +178,7 @@ public class ScannerTests
         Assert.Equal(new Lexeme[] { new("if", 0, 2) }, onlyCatchAll.Run("ab"));
 
         using var emptyClass = new CompiledLexer("lexer @L; [^\\0-\\uffff] => never; [^\\0-\\uffff]* 'a' => int;".Replace("@", ""), true);
-        Assert.Equal(new[] { "int", "Error" }, emptyClass.Run("ab").Select(t => t.Kind));
+        Assert.Equal(["int", "Error"], emptyClass.Run("ab").Select(t => t.Kind));
 
         using var everything = new CompiledLexer("lexer L; 'a' [^\\0-\\uffff]? [\\0-\\uffff]* => A;", true);
         Assert.Equal(new Lexeme[] { new("A", 0, 3) }, everything.Run("abc"));
@@ -190,7 +190,7 @@ public class ScannerTests
         // The start state has three targets that together cover every character.
         using var lexer = new CompiledLexer("lexer L; 'a' 'x' => A; 'b' 'y' => B; [^ab] 'z' => C;", true);
 
-        Assert.Equal(new[] { "A", "B", "C" }, lexer.Run("axbyqz").Select(t => t.Kind));
+        Assert.Equal(["A", "B", "C"], lexer.Run("axbyqz").Select(t => t.Kind));
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class ScannerTests
     {
         using var lexer = new CompiledLexer("lexer L; [\\0-\\uffff] [\\0-\\uffff] => Pair;", true);
 
-        Assert.Equal(new[] { "Pair", "Error" }, lexer.Run("abc").Select(t => t.Kind));
+        Assert.Equal(["Pair", "Error"], lexer.Run("abc").Select(t => t.Kind));
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public class ScannerTests
         using var lexer = new CompiledLexer(definition, true);
 
         // The driver checks that the final token is member 0, at the end of input.
-        Assert.Equal(new[] { "A", "End" }, lexer.Run("aend").Select(t => t.Kind));
+        Assert.Equal(["A", "End"], lexer.Run("aend").Select(t => t.Kind));
         Assert.Contains("token = new Token(TokenKind.Eof, start, 0);", lexer.Source);
         Assert.Equal("Eof", Support.Model(definition).TokenNames[0]);
     }
@@ -228,7 +228,7 @@ public class ScannerTests
     {
         using var lexer = new CompiledLexer("lexer L; \"a\u2028b\"\r\n /* x\n y */ => A;", true);
 
-        Assert.Equal(new[] { "A" }, lexer.Run("a\u2028b").Select(t => t.Kind));
+        Assert.Equal(["A"], lexer.Run("a\u2028b").Select(t => t.Kind));
     }
 
     [Fact]

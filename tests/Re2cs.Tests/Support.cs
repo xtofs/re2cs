@@ -48,7 +48,7 @@ internal static class Support
             var rules = all.Where(r => r.Pattern != null).ToList();
             var whole = rules.Select(r => r.Context == null
                 ? Resolve(r.Pattern!)
-                : new ConcatNode(new[] { Resolve(r.Pattern!), Resolve(r.Context) }, default)).ToList();
+                : new ConcatNode([Resolve(r.Pattern!), Resolve(r.Context)], default)).ToList();
             var catchAll = all.FirstOrDefault(r => r.Pattern == null);
             return automata[name] = (rules, Nfa.Build(whole), catchAll == null ? "Error" : catchAll.TokenName);
         }
@@ -69,8 +69,8 @@ internal static class Support
             // With trailing context, only the part that the head matches is consumed.
             if (rule?.Context != null)
             {
-                var head = Nfa.Build(new[] { Resolve(rule.Pattern!) });
-                var tail = Nfa.Build(new[] { Resolve(rule.Context) });
+                var head = Nfa.Build([Resolve(rule.Pattern!)]);
+                var tail = Nfa.Build([Resolve(rule.Context)]);
                 int total = length;
                 length = Assert.Single(
                     Enumerable.Range(1, total),
@@ -106,7 +106,7 @@ internal static class Support
 
     public static (int Length, int Rule) LongestMatch(Nfa nfa, string input, int start)
     {
-        var current = Closure(nfa, new[] { nfa.Start });
+        var current = Closure(nfa, [nfa.Start]);
         var best = (Length: 0, Rule: -1);
         for (int i = start; i < input.Length && current.Count > 0; i++)
         {
@@ -204,7 +204,7 @@ internal sealed class CompiledLexer : IDisposable
 
         var compilation = CSharpCompilation.Create(
             "Lexer" + Guid.NewGuid().ToString("N"),
-            new[] { CSharpSyntaxTree.ParseText(Source), CSharpSyntaxTree.ParseText(driver) },
+            [CSharpSyntaxTree.ParseText(Source), CSharpSyntaxTree.ParseText(driver)],
             Support.References,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
         var image = new MemoryStream();
@@ -214,7 +214,7 @@ internal sealed class CompiledLexer : IDisposable
 
         image.Position = 0;
         var driverType = _context.LoadFromStream(image).GetType("Driver")!;
-        Run = input => ((List<(string, int, int)>)driverType.GetMethod("Run")!.Invoke(null, new object[] { input })!)
+        Run = input => ((List<(string, int, int)>)driverType.GetMethod("Run")!.Invoke(null, [input])!)
             .Select(t => new Lexeme(t.Item1, t.Item2, t.Item3))
             .ToList();
         Positions = driverType.GetMethod("Positions")!.CreateDelegate<Func<string, int, List<(int, int)>>>();

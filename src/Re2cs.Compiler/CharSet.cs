@@ -34,9 +34,9 @@ namespace Re2cs.Compiler
 
         private CharSet(CharRange[] ranges) => _ranges = ranges;
 
-        public static CharSet Empty { get; } = new CharSet(new CharRange[0]);
+        public static CharSet Empty { get; } = new CharSet([]);
 
-        public static CharSet All { get; } = new CharSet(new[] { new CharRange('\0', '\uffff') });
+        public static CharSet All { get; } = new CharSet([new CharRange('\0', '\uffff')]);
 
         public IReadOnlyList<CharRange> Ranges => _ranges;
 
@@ -46,9 +46,9 @@ namespace Re2cs.Compiler
 
         public int Count => _ranges.Sum(r => r.High - r.Low + 1);
 
-        public static CharSet Of(char value) => new CharSet(new[] { new CharRange(value, value) });
+        public static CharSet Of(char value) => new CharSet([new CharRange(value, value)]);
 
-        public static CharSet Range(char low, char high) => new CharSet(new[] { new CharRange(low, high) });
+        public static CharSet Range(char low, char high) => new CharSet([new CharRange(low, high)]);
 
         /// <summary>Sorts the ranges and merges those that overlap or touch.</summary>
         public static CharSet FromRanges(IEnumerable<CharRange> ranges)

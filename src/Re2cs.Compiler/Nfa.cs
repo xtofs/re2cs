@@ -31,13 +31,13 @@ namespace Re2cs.Compiler
         public IReadOnlyList<NfaState> States => _states;
 
         /// <summary>One start state per mode.</summary>
-        public IReadOnlyList<int> Starts { get; private set; } = new[] { 0 };
+        public IReadOnlyList<int> Starts { get; private set; } = [0];
 
         public int Start => Starts[0];
 
         /// <summary>Builds one automaton in which rule <c>i</c> is <c>patterns[i]</c>. Patterns must be resolved.</summary>
         public static Nfa Build(IReadOnlyList<RegexNode> patterns, CancellationToken cancellation = default) =>
-            Build(new[] { patterns }, cancellation);
+            Build([patterns], cancellation);
 
         /// <summary>
         /// Builds one automaton with a start state per mode. Rules are numbered consecutively through

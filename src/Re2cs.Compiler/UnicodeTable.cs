@@ -8,10 +8,10 @@ namespace Re2cs.Compiler
     {
         // In the order of System.Globalization.UnicodeCategory, which the table's values follow.
         private static readonly string[] s_names =
-        {
+        [
             "Lu", "Ll", "Lt", "Lm", "Lo", "Mn", "Mc", "Me", "Nd", "Nl", "No", "Zs", "Zl", "Zp", "Cc", "Cf", "Cs", "Co",
             "Pc", "Pd", "Ps", "Pe", "Pi", "Pf", "Po", "Sm", "Sc", "Sk", "So", "Cn",
-        };
+        ];
 
         /// <summary>
         /// The code point ranges of a category such as <c>Lu</c> or a group such as <c>L</c>.
