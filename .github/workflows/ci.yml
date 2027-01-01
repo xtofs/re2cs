@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test, pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Re2cs.slnx -c Release
+      - run: dotnet test Re2cs.slnx -c Release --no-build
+      - run: dotnet pack src/Re2cs.Generator -c Release -o artifacts -p:Version=0.1.0-ci
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: artifacts/*.nupkg
+
+  # Holds the stated minimum: the packed generator must work with the .NET 8 SDK.
+  consumer:
+    name: Use the package with the .NET 8 SDK
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: artifacts
+      # global.json in this folder selects SDK 8; the runner also has newer ones.
+      - working-directory: tests/PackageConsumer
+        run: |
+          dotnet --version
+          dotnet run -p:RestoreAdditionalProjectSources="$GITHUB_WORKSPACE/artifacts"

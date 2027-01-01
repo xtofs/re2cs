@@ -246,6 +246,7 @@ dotnet run -c Release --project benchmarks/Re2cs.Benchmarks -- --filter '*'
 | `src/Re2cs.Compiler` | Parser, NFA, DFA, minimizer, emitter. No Roslyn dependency. |
 | `src/Re2cs.Generator` | `IIncrementalGenerator` |
 | `tests/Re2cs.Tests` | Unit, property-based, golden-file, generator-driver and allocation tests |
+| `tests/PackageConsumer` | Uses the packed generator with the .NET 8 SDK; run by CI, not part of the solution |
 | `benchmarks/Re2cs.Benchmarks` | Throughput and allocation comparisons |
 | `samples/Re2cs.Sample` | The example above |
 | `samples/Re2cs.Sample.Language` | A C#-like language: overlapping operators, every string form, nested interpolation |
@@ -257,6 +258,9 @@ dotnet test tests/Re2cs.Tests
 After an intended change to the emitter, set `RE2CS_UPDATE_GOLDEN` to the path of
 `tests/Re2cs.Tests/Golden/ExampleLexer.g.cs.txt` and run the tests once.
 
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) builds, tests and packs on every push to
+`main` and every pull request, then uses the package with the .NET 8 SDK.
+
 ## Not implemented
 
 Ordered by priority within each group.
@@ -265,8 +269,7 @@ Ordered by priority within each group.
 
 | Item | Context |
 |---|---|
-| NuGet package | `dotnet pack` works, but nothing is published. The repository has no license, and the package has no license or author metadata. |
-| Continuous integration | Nothing builds or tests changes automatically. A job with the .NET 8 SDK that uses the packed generator would protect the minimum stated under [Quick start](#quick-start). |
+| NuGet package | CI packs it, but nothing is published. Publishing needs a nuget.org account and a publish step. |
 
 ### Should have
 
@@ -288,3 +291,7 @@ Ordered by priority within each group.
 | Item | Context |
 |---|---|
 | C# action blocks | A rule names a token kind or `skip`, optionally with `push` or `pop`. Other logic belongs in the code that reads the tokens, which keeps `.re2cs` files independent of C# syntax. |
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Not part of the solution: CI builds it against the packed generator. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="../../samples/Re2cs.Sample.Language/Code.re2cs" />
+    <PackageReference Include="Re2cs" Version="0.1.0-ci" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
